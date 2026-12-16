@@ -68,7 +68,7 @@ die()  { printf '\n\033[31mÉCHEC : %s\033[0m\n' "$*" >&2; exit 1; }
 [ "$(uname -m)" = x86_64 ] || die "construction prévue sur x86_64 (cible amd64)."
 
 for t in debootstrap sgdisk losetup mkfs.btrfs mkfs.vfat btrfs grub-mkimage \
-         openssl chroot zstd mcopy; do
+         openssl chroot zstd xz mcopy; do
 	command -v "$t" >/dev/null 2>&1 || die "outil manquant : $t
       apt install debootstrap gdisk btrfs-progs dosfstools mtools grub-efi-amd64-bin \\
                   grub-common openssl zstd debian-archive-keyring"
@@ -393,7 +393,8 @@ cleanup; trap - EXIT; LOOP_ESP=""; LOOP_ROOT=""; MOUNTS=()
 # btrfs a été formaté sur toute la partition : on conserve l'image brute pour
 # le flash, et on livre aussi une version zstd (+ somme de contrôle).
 ( cd "$OUT_DIR" && zstd -q -T0 -19 --force "$(basename "$IMG")" -o "$(basename "$IMG").zst" \
-	&& sha256sum "$(basename "$IMG")" "$(basename "$IMG").zst" > "claude-os-$STAMP.sha256" )
+	&& xz -T0 -6 -k --force "$(basename "$IMG")" \
+	&& sha256sum "$(basename "$IMG")" "$(basename "$IMG").zst" "$(basename "$IMG").xz" > "claude-os-$STAMP.sha256" )
 
 say "Terminé"
 ls -lh "$OUT_DIR"/claude-os-"$STAMP".*

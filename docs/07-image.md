@@ -82,6 +82,19 @@ premier démarrage sur l'eMMC, la racine s'étend à tout le disque.
 > L'image **n'écrit jamais le firmware** et ne touche pas à `J1` : le firmware
 > UEFI est déjà en place (voir `docs/01`).
 
+## 7.3 bis Depuis Windows (aucun Linux requis)
+
+1. Sur GitHub : onglet **Actions** → *Image Claude OS* → **Run workflow**
+   (branche de ton choix). Une heure environ.
+2. Télécharger l'artefact `claude-os-image` (un .zip), l'extraire : on obtient
+   `claude-os-AAAAMMJJ.img.xz`.
+3. **Rufus** (ou balenaEtcher) : choisir ce fichier `.img.xz` directement,
+   la clé USB (8 Go minimum), mode *Image disque*, Démarrer.
+4. Sur le Chromebook : Échap au logo, choisir la clé. Cela suppose que le
+   firmware UEFI MrChromebox soit toujours en place (voir `docs/01`) ; si la
+   machine est revenue au firmware d'origine de ChromeOS, il faut d'abord le
+   reflasher.
+
 ## 7.4 Ce qui a été vérifié, et ce qui ne l'a pas été
 
 **Vérifié** (QEMU + OVMF, noyau 6.12) : démarrage UEFI → GRUB → noyau →
