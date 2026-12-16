@@ -53,12 +53,14 @@ Le détail et les sources de chaque point sont dans [`docs/`](docs/).
 | [`docs/03-write-protect-jumper.md`](docs/03-write-protect-jumper.md) | **Résolu.** Le cavalier de write-protect de MADOO est `J1`, confirmé par mesure (`wpsw_cur` = `0`). Méthode d'identification et protocole de pontage. |
 | [`docs/04-environnement-bureau.md`](docs/04-environnement-bureau.md) | La pile graphique, le rendu visuel, ce qui est volontairement absent, et les points à valider sur la machine. |
 | [`docs/05-energie.md`](docs/05-energie.md) | Économie d'énergie : ce qui compte vraiment, les réglages TLP et noyau, et ce qui est délibérément écarté. |
+| [`docs/07-image.md`](docs/07-image.md) | L'image disque : contenu, construction, essai sur clé USB, installation sur l'eMMC. |
 | [`docs/06-journal-incident-wayland.md`](docs/06-journal-incident-wayland.md) | Journal factuel de l'incident de migration Wayland, du correctif et du retour d'urgence. |
 
 ### Installation
 
 | Fichier | Rôle |
 |---|---|
+| [`image/build-image.sh`](image/build-image.sh) | **Construit l'image disque** (`.img` UEFI, Debian 13 + Claude OS déjà installé). Voir `docs/07`. |
 | [`install/provision.sh`](install/provision.sh) | Transforme une Debian 13 minimale en Claude OS. Idempotent, `--dry-run` disponible. |
 | [`install/packages.list`](install/packages.list) | Les 49 paquets, chacun justifié en commentaire. |
 | [`shell/`](shell/) | Le code du bureau : dock, barre d'état, lanceur, gestionnaire de fichiers, réglages, fond d'écran. Compilé sur la machine par `provision.sh`. |
@@ -71,6 +73,7 @@ Le détail et les sources de chaque point sont dans [`docs/`](docs/).
 | [`tools/probe-hardware.sh`](tools/probe-hardware.sh) | Relevé matériel en lecture seule, 13 sections. À lancer depuis ChromeOS **avant** tout effacement. |
 | [`tools/verify-firmware-backup.sh`](tools/verify-firmware-backup.sh) | Valide une sauvegarde de firmware avant de flasher : taille, dump vide, signature `__FMAP__`, régions, et comparaison de deux lectures. Retourne `2` si la sauvegarde est inutilisable. |
 | [`tools/validate-install.sh`](tools/validate-install.sh) | Passe en revue l'installation poste par poste — Wi-Fi, Bluetooth, **audio**, VA-API, énergie, session, empreinte mémoire — et rend un verdict. À lancer après `provision.sh`. |
+| [`tools/install-to-disk.sh`](tools/install-to-disk.sh) | Copie l'image sur l'eMMC (garde-fous : refuse le disque système, confirmation par saisie du nom). |
 | [`tools/probe-keys.sh`](tools/probe-keys.sh) | Relève, sous Wayland, ce qu'émettent réellement la rangée supérieure et la touche Loupe du clavier Chromebook, pour en déduire les liaisons labwc. |
 
 ---

@@ -1,0 +1,39 @@
+name: Image Claude OS
+
+# Construit l'image disque UEFI (Debian 13 + Claude OS) sur un runner GitHub.
+# Déclenchement : à la main, ou à chaque étiquette « v* ».
+on:
+  workflow_dispatch:
+    inputs:
+      with_claude:
+        description: "Inclure Claude Desktop"
+        type: boolean
+        default: true
+  push:
+    tags: ["v*"]
+
+jobs:
+  image:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: Outils de construction
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y debootstrap gdisk btrfs-progs dosfstools mtools \
+            grub-efi-amd64-bin grub-common debian-archive-keyring openssl zstd
+      - name: Construire l'image
+        env:
+          CLAUDE_OS_PASSWORD: ${{ secrets.CLAUDE_OS_PASSWORD || 'claude' }}
+        run: |
+          args=""
+          [ "${{ inputs.with_claude }}" = "false" ] && args="--no-claude"
+          sudo -E bash image/build-image.sh $args
+      - uses: actions/upload-artifact@v4
+        with:
+          name: claude-os-image
+          path: |
+            out/*.img.zst
+            out/*.sha256
+          retention-days: 14

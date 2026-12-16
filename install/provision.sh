@@ -306,6 +306,27 @@ done
 if [ -n "$A_PURGER" ]; then
 	info "purge de l'ancienne pile :$A_PURGER"
 	run "DEBIAN_FRONTEND=noninteractive apt-get purge -y $A_PURGER >/dev/null 2>&1 || true"
+
+	# LA PURGE EMPORTE DES PAQUETS DE LA LISTE.
+	#
+	# apt retire en cascade tout ce qui dépend d'un paquet purgé : sur une
+	# installation neuve, libgtk-4-dev disparaît avec x11-common/xwayland, et
+	# « meson setup » échoue plus bas sur « Dependency gtk4 not found » — sans
+	# que la purge, dont la sortie est muette, ait rien signalé. On réinstalle
+	# donc la liste ; c'est instantané quand tout est là.
+	info "réinstallation de la liste (la purge a pu en retirer par cascade)"
+	run "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends $PKGS >/dev/null" \
+		|| warn "la réinstallation après purge a échoué — la compilation du shell risque d'échouer"
+	run "apt-mark manual $PKGS >/dev/null 2>&1 || true"
+
+	# Claude Desktop tombe dans la même cascade (il dépend, via xdg-utils, de
+	# paquets que la purge retire). Constaté à la construction de l'image : le
+	# paquet disparaissait sans un mot, et seul le contrôle final le signalait.
+	if [ "$WITH_CLAUDE" -eq 1 ] && [ "$DRY" -eq 0 ] && ! dpkg -l claude-desktop 2>/dev/null | grep -q '^ii'; then
+		info "claude-desktop retiré par la cascade — réinstallation"
+		run "DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends claude-desktop >/dev/null" \
+			|| warn "réinstallation de claude-desktop échouée"
+	fi
 else
 	info "aucun paquet de l'ancienne pile à retirer"
 fi
@@ -344,6 +365,11 @@ run "chmod +x /etc/xdg/labwc/autostart /etc/xdg/labwc-greeter/autostart"
 info "écran de connexion : greetd + claude-os-connexion"
 run "rm -f /usr/share/xsessions/claude-os.desktop"
 run "rm -f '$TARGET_HOME/.xsession'"
+
+# Le journal du greeter. _greetd ne peut pas créer de fichier dans /var/log
+# (root:root) : sans ce fichier préparé ici, le greeter tourne sans journal, et
+# un écran de connexion qui ne s'affiche pas ne laisse alors aucune trace.
+run "install -o _greetd -g _greetd -m 640 /dev/null /var/log/claude-os-connexion.log 2>/dev/null || true"
 
 # Le compte à ouvrir. Le greeter sait le trouver seul — le seul UID entre
 # 1000 et 60000 — mais l'écrire ici lève toute ambiguïté si un second compte

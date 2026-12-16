@@ -1,0 +1,4 @@
+// Pas de réveils périodiques pour une machine qui sert au web : les mises à
+// jour se font à la main (« sudo apt update && sudo apt upgrade »).
+APT::Periodic::Update-Package-Lists "0";
+APT::Periodic::Unattended-Upgrade "0";

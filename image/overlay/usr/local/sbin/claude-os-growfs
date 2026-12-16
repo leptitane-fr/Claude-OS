@@ -1,0 +1,26 @@
+#!/bin/sh
+# Claude OS — agrandit la partition racine à la taille du disque.
+#
+# L'image est livrée petite (quelques Go) pour tenir sur n'importe quelle clé
+# et se copier vite. Au premier démarrage sur le vrai support — l'eMMC —, la
+# dernière partition est étirée jusqu'au bout du disque, puis btrfs suit.
+# Idempotent : sur un disque déjà plein, ne fait rien et sort en 0.
+set -eu
+
+ROOT_SRC="$(findmnt -no SOURCE -T / | sed 's/\[.*//')"
+[ -b "$ROOT_SRC" ] || exit 0
+
+PKNAME="$(lsblk -no PKNAME "$ROOT_SRC" | head -n1)"
+PARTNUM="$(cat "/sys/class/block/$(basename "$ROOT_SRC")/partition" 2>/dev/null || true)"
+[ -n "$PKNAME" ] && [ -n "$PARTNUM" ] || exit 0
+DISK="/dev/$PKNAME"
+
+# Déplace la copie de secours de la table GPT en fin de disque (no-op si fait).
+sgdisk -e "$DISK" >/dev/null 2>&1 || true
+
+# Étire la partition jusqu'à la fin ; « -N » : première/dernière secteur max.
+sgdisk -d "$PARTNUM" -n "$PARTNUM:0:0" -t "$PARTNUM:8300" \
+	-c "$PARTNUM:claude-os" "$DISK" >/dev/null 2>&1 || true
+partx -u "$DISK" 2>/dev/null || partprobe "$DISK" 2>/dev/null || true
+
+btrfs filesystem resize max / >/dev/null

@@ -99,3 +99,38 @@ La prochaine itération devra tester le greeter et la session labwc sans purge
 de LightDM/Xorg, valider leur démarrage, puis seulement retirer les composants
 X11. Cette validation progressive évite qu'un incident de connexion masque sa
 propre cause.
+
+---
+
+## Addendum — causes identifiées (2026-12-16)
+
+La construction de l'image (`docs/07`) a permis de reproduire l'incident **en
+machine virtuelle** (QEMU + OVMF, console série, journal lisible) et d'en
+trouver **deux causes**, indépendantes du matériel. Les deux étaient présentes
+dans la branche Wayland ; n'importe laquelle suffit à donner un écran noir ou
+un « login: » en mode texte.
+
+| # | Symptôme | Cause | Correctif |
+|---|---|---|---|
+| 1 | L'écran reste sur `claude-os login:` ; `[greetd] <defunct>` ; aucun labwc | Le `greetd.service` de Debian n'entre en conflit qu'avec `getty@tty7`, alors que `/etc/greetd/config.toml` demande `vt = 1`. `getty@tty1` garde le terminal, greetd ne l'obtient pas et son processus de session meurt. | `rootfs/etc/systemd/system/greetd.service.d/claude-os.conf` : `Conflicts=` et `After=getty@tty1.service`. |
+| 2 | Compositeur lancé, écran **noir**, le greeter ne tourne pas | `claude-os-greeter` testait l'écriture de son journal par `: > "$JOURNAL" 2>/dev/null`. Sous `dash`, `:` est une commande *spéciale* : l'échec de la redirection (`/var/log` n'appartient pas à `_greetd`) **termine le script**, avant l'`exec` du greeter — sans aucun message. | Test dans un sous-shell ; fichier de journal créé et confié à `_greetd` par `provision.sh` ; même durcissement dans `labwc/autostart`. |
+
+Vérifié ensuite dans la VM : `getty@tty1` disparaît, `labwc` et
+`claude-os-connexion` tournent, l'écran de connexion s'affiche, et après saisie
+du mot de passe la session s'ouvre (fond d'écran, dock, barre d'état).
+
+**Ce qui n'est pas établi :** que ces deux causes soient *les seules* de la
+panne observée sur la machine réelle — aucun journal de celle-ci n'a jamais été
+collecté. Elles sont néanmoins cohérentes avec le symptôme rapporté, et la
+prochaine mise en service doit se faire avec les commandes de collecte ci-dessus
+sous la main.
+
+### Deux pièges de `provision.sh` trouvés au passage
+
+- La purge de l'ancienne pile X11 (`x11-utils`, `x11-common`, `xwayland`)
+  emporte **en cascade** `libgtk-4-dev` (la compilation du shell échoue alors
+  sur « Dependency gtk4 not found ») **et `claude-desktop`**. `provision.sh`
+  réinstalle désormais la liste et Claude Desktop après la purge.
+- Les paquets `alsa-ucm-conf` et `alsa-utils` n'étaient installés que par
+  `Recommends`, écartés par `--no-install-recommends` : ils sont maintenant
+  nommés dans `packages.list` (profils UCM indispensables aux haut-parleurs SOF).

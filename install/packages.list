@@ -125,3 +125,12 @@ systemd-zram-generator         # swap compressé en RAM — indispensable à 4 G
 intel-media-va-driver          # décodage vidéo matériel (VA-API)
 va-driver-all                  # pilotes VA-API complémentaires
 vainfo                         # vérification du décodage matériel
+
+#--- Audio : profils de la carte son -----------------------------------------
+#
+# Sans les profils UCM, le DSP SOF est détecté mais les haut-parleurs restent
+# muets (casque seul fonctionnel) : le symptôme classique sur Chromebook
+# Jasper Lake. Ils étaient auparavant tirés par « Recommends », écartés par
+# --no-install-recommends ; les nommer ici est le seul moyen sûr de les avoir.
+alsa-ucm-conf                  # profils UCM des cartes SOF/Chromebook
+alsa-utils                     # aplay, alsamixer, alsaucm : diagnostic audio

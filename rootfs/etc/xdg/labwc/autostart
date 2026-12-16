@@ -21,7 +21,9 @@ mkdir -p "$JOURNAL"
 
 # Le journal est REMIS À ZÉRO à chaque ouverture de session : on veut savoir
 # ce qui s'est passé cette fois-ci, pas accumuler des mois de démarrages.
-: > "$JOURNAL/shell.log"
+# Sous-shell : sous dash, l'échec d'une redirection sur « : » (commande
+# spéciale) termine le script — voir claude-os-greeter.
+( : > "$JOURNAL/shell.log" ) 2>/dev/null
 
 lancer() {
 	printf '=== %s : %s ===\n' "$(date '+%H:%M:%S')" "$1" >> "$JOURNAL/shell.log"

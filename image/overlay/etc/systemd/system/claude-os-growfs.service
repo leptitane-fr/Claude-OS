@@ -1,0 +1,14 @@
+[Unit]
+Description=Claude OS — étendre la racine à la taille du disque
+DefaultDependencies=no
+After=local-fs.target
+Before=basic.target
+ConditionPathExists=/usr/local/sbin/claude-os-growfs
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/claude-os-growfs
+RemainAfterExit=yes
+
+[Install]
+WantedBy=basic.target

@@ -8,7 +8,7 @@
 # autre moyen de savoir pourquoi — pas de terminal, pas de session ouverte.
 set -u
 
-JOURNAL=/var/log/claude-os-connexion.log
+JOURNAL=/var/log/claude-os-connexion.log   # créé par provision.sh, propriété de _greetd
 COMPTE=""
 [ -r /etc/claude-os/utilisateur ] && COMPTE="$(cat /etc/claude-os/utilisateur)"
 
@@ -22,7 +22,13 @@ fi
 
 # Le journal n'est pas garanti accessible en écriture : le greeter tourne
 # sous « _greetd ». On essaie, et on continue sans si ce n'est pas possible.
-if : > "$JOURNAL" 2>/dev/null; then
+#
+# ATTENTION — « : > fichier 2>/dev/null » est un PIÈGE sous dash : « : » est une
+# commande spéciale POSIX, et l'échec d'une redirection sur une commande
+# spéciale TERMINE LE SHELL. Le script mourait là, sans exécuter le greeter :
+# écran noir, aucun message. Le test se fait donc dans un sous-shell, que la
+# mort éventuelle n'atteint pas.
+if ( : >> "$JOURNAL" ) 2>/dev/null; then
 	exec /usr/bin/claude-os-connexion "$@" >> "$JOURNAL" 2>&1
 fi
 exec /usr/bin/claude-os-connexion "$@"

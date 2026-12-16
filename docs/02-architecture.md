@@ -214,8 +214,6 @@ peut être automatique ; une action définitive mérite une seconde paire d'yeux
   correspondant, à habiller aux couleurs du shell.
 - **Accès au nuage** — Google Drive, OneDrive — dans le volet du gestionnaire
   de fichiers, par rclone. Le volet est déjà découpé en sections pour cela.
-- Outil de construction d'image reproductible, pour ne plus dépendre d'une
-  installation Debian faite à la main.
 - Politique de mise à jour : Debian stable strict, ou backports ciblés pour le
   noyau si l'audio l'exige.
 
@@ -226,3 +224,4 @@ peut être automatique ; une action définitive mérite une seconde paire d'yeux
 | Serveur graphique | Wayland, labwc | §2.4 |
 | Gestionnaire de fenêtres | labwc, ~2 Mo | §2.4 |
 | Interface | shell sur mesure, GTK4 | `docs/04`, `shell/` |
+| Image reproductible | `image/build-image.sh` | `docs/07` |
